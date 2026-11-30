@@ -21,6 +21,51 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MENTION = re.compile(r'@([A-Za-z0-9_.]+)')
 
 
+CHAMPS = ['jour', 'rang', 'compte', 'profil', 'commentaire', 'date_commentaire', 'url_commentaire', 'participants',
+          'date_tirage', 'graine', 'fichier', 'sha256', 'pv']
+
+
+def ecrire_recap(res_dir, lignes, test=False):
+    """Liste des gagnants (Excel + Markdown) avec profil Instagram et preuve du tirage."""
+    lignes = sorted(lignes, key=lambda r: (int(r['jour'] or 0), r['rang'] != 'gagnant'))
+    supp = {}
+    for r in lignes:
+        if r['rang'] != 'gagnant': supp.setdefault(r['jour'], []).append('@' + r['compte'])
+    gagnants = [r for r in lignes if r['rang'] == 'gagnant']
+    titre = ("TEST SANS VALEUR – " if test else "") + "Gagnants du Calendrier de l'Avent (Avant !) 2026"
+    md = [f"# {titre}", '', '| Jour | Gagnant | Profil | Commentaire gagnant | Participants | Tirage | Graine | Suppléants |',
+          '|---|---|---|---|---|---|---|---|']
+    for r in gagnants:
+        md.append(f"| {r['jour']} | @{r['compte']} | {r['profil']} | [{r['date_commentaire']}]({r['url_commentaire']}) | "
+                  f"{r['participants']} | {r['date_tirage']} | `{r['graine']}` | {', '.join(supp.get(r['jour'], []))} |")
+    md += ['', "Preuve : chaque tirage a son procès-verbal (`pv_jourNN.md`) avec l'empreinte SHA-256 de l'export et la graine "
+           "aléatoire, qui permettent de rejouer le tirage à l'identique."]
+    open(os.path.join(res_dir, 'gagnants.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
+    path = os.path.join(res_dir, 'gagnants.xlsx')
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Font
+    except ImportError:
+        return os.path.join(res_dir, 'gagnants.md')
+    wb = Workbook(); ws = wb.active; ws.title = 'Gagnants'
+    cols = ['Jour', 'Gagnant', 'Profil Instagram', 'Commentaire gagnant', 'Date du commentaire', 'Lien du commentaire',
+            'Comptes participants', 'Date du tirage', 'Graine aléatoire', 'Fichier exporté', 'Empreinte SHA-256',
+            'Procès-verbal', 'Suppléants (dans l\'ordre)']
+    if test: ws.append(['TEST SANS VALEUR']); ws['A1'].font = Font(bold=True, color='C12D2E')
+    ws.append(cols)
+    for c in ws[ws.max_row]: c.font = Font(bold=True)
+    for r in gagnants:
+        ws.append([int(r['jour']) if r['jour'].isdigit() else r['jour'], '@' + r['compte'], r['profil'], r['commentaire'],
+                   r['date_commentaire'], r['url_commentaire'], int(r['participants']), r['date_tirage'], r['graine'],
+                   r['fichier'], r['sha256'], r['pv'], ', '.join(supp.get(r['jour'], []))])
+        for col in (3, 6):
+            cell = ws.cell(row=ws.max_row, column=col); cell.hyperlink = cell.value; cell.font = Font(color='0563C1', underline='single')
+    for i, w in enumerate([6, 26, 44, 60, 18, 60, 12, 18, 36, 16, 68, 16, 60], 1):
+        ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = w
+    wb.save(path)
+    return path
+
+
 def lire_export(path):
     raw = open(path, encoding='utf-8-sig', newline='').read()
     i = raw.find('Post ID;')
@@ -54,6 +99,8 @@ def main():
     ap.add_argument('--mentions-min', type=int, default=1, help="nombre minimum de comptes mentionnés (0 = pas requis)")
     ap.add_argument('--date-limite', default='30/11/2026 23:59',
                     help='"JJ/MM/AAAA HH:MM" (heure de Bruxelles) : commentaires postés après cette heure ignorés')
+    ap.add_argument('--test', action='store_true',
+                    help="tirage d'essai sans valeur : écrit dans resultats/test/, ne touche pas au registre officiel")
     ap.add_argument('--forcer', action='store_true', help="tirer même si le concours n'est pas encore clos")
     ap.add_argument('--chance-par-commentaire', action='store_true',
                     help="une chance par commentaire valide au lieu d'une par compte")
@@ -67,10 +114,12 @@ def main():
     org = a.organisateur.lower().lstrip('@')
     coms = lire_export(a.csv)
     exclus = {u.strip().lower().lstrip('@') for u in a.exclure.split(',') if u.strip()} | {org}
-    registre = os.path.join(HERE, 'resultats', 'gagnants.csv')
+    RES = os.path.join(HERE, 'resultats', 'test') if a.test else os.path.join(HERE, 'resultats')
+    registre = os.path.join(RES, 'gagnants.csv')
     deja = set()
     if a.exclure_gagnants_precedents and os.path.exists(registre):
-        deja = {r['compte'] for r in csv.DictReader(open(registre, encoding='utf-8')) if r['rang'] == 'gagnant'}
+        deja = {r['compte'] for r in csv.DictReader(open(registre, encoding='utf-8'))
+                if r['rang'] == 'gagnant' and r['jour'] != (a.jour or '')}      # gagnants des AUTRES jours
     limite = datetime.datetime.strptime(a.date_limite, '%d/%m/%Y %H:%M') if a.date_limite else None
 
     rejets = {'compte exclu (organisateur, équipe)': 0, 'déjà gagnant un autre jour': 0,
@@ -100,7 +149,7 @@ def main():
     print('\n'.join(lignes))
     if a.simulation:
         print("\nSimulation : aucun tirage effectué."); return
-    if limite and not a.forcer:
+    if limite and not a.forcer and not a.test:
         import zoneinfo
         now = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Brussels')).replace(tzinfo=None)
         if now <= limite:
@@ -117,13 +166,16 @@ def main():
         u = rng.choice(urne)
         if u not in tires: tires.append(u)
 
-    quand = datetime.datetime.now().strftime('%d/%m/%Y %H:%M')
+    import zoneinfo
+    quand = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Brussels')).strftime('%d/%m/%Y %H:%M') + ' (heure de Bruxelles)'
     res = []
     for k, u in enumerate(tires):
         rang = 'gagnant' if k < a.gagnants else 'suppléant'
         c = par_compte[u][0]
         res.append((rang, u, c))
-    pv = [f"# Procès-verbal de tirage au sort – Calendrier de l'Avent (Avant !) 2026" + (f" – jour {a.jour}" if a.jour else ''),
+    sha = hashlib.sha256(open(a.csv, 'rb').read()).hexdigest()
+    pv = [("# TEST SANS VALEUR – " if a.test else "# ") + "Procès-verbal de tirage au sort – Calendrier de l'Avent (Avant !) 2026"
+          + (f" – jour {a.jour}" if a.jour else ''),
           '', f"Tirage effectué le {quand}.", '', '## Participations', ''] + [f"- {l}" if not l.startswith('  ') else l for l in lignes]
     pv += ['', '## Règles appliquées', '',
            f"- {'Une chance par commentaire valide' if a.chance_par_commentaire else 'Une seule chance par compte'}",
@@ -133,29 +185,35 @@ def main():
            "- Gagnants des jours précédents exclus" if a.exclure_gagnants_precedents else "- Gagnants des jours précédents non exclus",
            '', '## Résultat', '']
     for k, (rang, u, c) in enumerate(res, 1):
-        pv.append(f"{k}. **{rang}** : @{u} — commentaire du {c['date']:%d/%m/%Y %H:%M} : « {c['texte'][:200]} » ({c['url']})")
+        pv.append(f"{k}. **{rang}** : [@{u}](https://www.instagram.com/{u}/) — commentaire du {c['date']:%d/%m/%Y %H:%M} : « {c['texte'][:200]} » ({c['url']})")
     pv += ['', '## Vérification', '',
            f"Graine aléatoire : `{graine}`. Urne = comptes participants triés par ordre alphabétique ; tirages successifs "
            "sans remise avec le générateur Mersenne Twister de Python (`random.Random(graine).choice`).",
-           f"Pour rejouer : `python3 tirage.py {os.path.basename(a.csv)} --graine {graine}` avec les mêmes options.", '']
-    os.makedirs(os.path.join(HERE, 'resultats'), exist_ok=True)
+           f"Pour rejouer : `python3 tirage.py exports/{os.path.basename(a.csv)} --jour {a.jour or ''} --graine {graine}` avec les mêmes options.", '']
+    os.makedirs(RES, exist_ok=True)
     nom = f"pv_jour{int(a.jour):02d}.md" if a.jour else f"pv_{datetime.datetime.now():%Y%m%d_%H%M}.md"
-    out = os.path.join(HERE, 'resultats', nom)
-    if os.path.exists(out):
+    out = os.path.join(RES, nom)
+    if os.path.exists(out) and not a.test:
         if not a.graine:
             sys.exit(f"\n{nom} existe déjà : ce jour a déjà été tiré. Supprime le fichier pour refaire un tirage.")
         print(f"\nVérification avec la graine {graine} (rien n'est enregistré, {nom} existe déjà) :")
         for rang, u, c in res: print(f"  {rang:9s} @{u}")
         return
     open(out, 'w', encoding='utf-8').write('\n'.join(pv))
-    neuf = not os.path.exists(registre)
-    with open(registre, 'a', encoding='utf-8', newline='') as f:
-        w = csv.writer(f)
-        if neuf: w.writerow(['jour', 'rang', 'compte', 'date_tirage', 'graine'])
-        for rang, u, _ in res: w.writerow([a.jour or '', rang, u, quand, graine])
+    anciens = []
+    if os.path.exists(registre):
+        anciens = [r for r in csv.DictReader(open(registre, encoding='utf-8')) if not (a.test and r['jour'] == (a.jour or ''))]
+    for rang, u, c in res:
+        anciens.append({'jour': a.jour or '', 'rang': rang, 'compte': u, 'profil': f'https://www.instagram.com/{u}/',
+                        'commentaire': c['texte'], 'date_commentaire': f"{c['date']:%d/%m/%Y %H:%M}", 'url_commentaire': c['url'],
+                        'participants': str(len(par_compte)), 'date_tirage': quand, 'graine': graine,
+                        'fichier': os.path.basename(a.csv), 'sha256': sha, 'pv': nom})
+    with open(registre, 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=CHAMPS); w.writeheader(); w.writerows(anciens)
+    recap = ecrire_recap(RES, anciens, a.test)
     print('\nRésultat :')
     for rang, u, c in res: print(f"  {rang:9s} @{u}  — « {c['texte'][:80]} »")
-    print(f"\nProcès-verbal : {out}")
+    print(f"\nProcès-verbal : {out}\nListe des gagnants : {recap}")
 
 
 if __name__ == '__main__':
