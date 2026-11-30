@@ -8,6 +8,8 @@ Règles par défaut (modifiables par options) :
   - une seule chance par compte, quel que soit le nombre de commentaires ;
   - le commentaire doit mentionner au moins un autre compte (ni soi-même, ni l'organisateur) ;
   - le compte organisateur et les comptes de --exclure ne participent pas ;
+  - les gagnants des jours déjà tirés sont exclus (les suppléants restent éligibles) ;
+  - date limite : 30/11/2026 23:59 (heure de Bruxelles), tirage refusé avant la clôture ;
   - les réponses à un commentaire (colonne « Replies ») ne comptent pas comme participation.
 
 Le tirage est reproductible : le procès-verbal note la graine aléatoire et l'empreinte du fichier ;
@@ -50,12 +52,14 @@ def main():
     ap.add_argument('--suppleants', type=int, default=3)
     ap.add_argument('--organisateur', default='lelombard')
     ap.add_argument('--mentions-min', type=int, default=1, help="nombre minimum de comptes mentionnés (0 = pas requis)")
-    ap.add_argument('--date-limite', help='"JJ/MM/AAAA HH:MM" : commentaires postés après cette heure ignorés')
+    ap.add_argument('--date-limite', default='30/11/2026 23:59',
+                    help='"JJ/MM/AAAA HH:MM" (heure de Bruxelles) : commentaires postés après cette heure ignorés')
+    ap.add_argument('--forcer', action='store_true', help="tirer même si le concours n'est pas encore clos")
     ap.add_argument('--chance-par-commentaire', action='store_true',
                     help="une chance par commentaire valide au lieu d'une par compte")
     ap.add_argument('--exclure', default='', help="comptes exclus, séparés par des virgules (équipe, etc.)")
-    ap.add_argument('--exclure-gagnants-precedents', action='store_true',
-                    help="exclut les gagnants déjà inscrits dans resultats/gagnants.csv")
+    ap.add_argument('--garder-gagnants-precedents', dest='exclure_gagnants_precedents', action='store_false',
+                    help="n'exclut pas les gagnants déjà inscrits dans resultats/gagnants.csv (exclus par défaut)")
     ap.add_argument('--graine', help="graine aléatoire (pour rejouer un tirage à l'identique)")
     ap.add_argument('--simulation', action='store_true', help="statistiques seulement, aucun tirage")
     a = ap.parse_args()
@@ -96,6 +100,12 @@ def main():
     print('\n'.join(lignes))
     if a.simulation:
         print("\nSimulation : aucun tirage effectué."); return
+    if limite and not a.forcer:
+        import zoneinfo
+        now = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Brussels')).replace(tzinfo=None)
+        if now <= limite:
+            sys.exit(f"\nLe concours est ouvert jusqu'au {a.date_limite} : des participations peuvent encore arriver.\n"
+                     "Refais l'export après la clôture, puis relance (ou --forcer pour tirer quand même).")
     n = a.gagnants + a.suppleants
     if len(par_compte) < n:
         sys.exit(f"Pas assez de participants ({len(par_compte)}) pour {n} tirages.")

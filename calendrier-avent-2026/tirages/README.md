@@ -16,9 +16,10 @@ Le résultat est écrit dans `resultats/pv_jourNN.md` (procès-verbal : nombre d
 suppléants, graine aléatoire, empreinte du fichier) et ajouté à `resultats/gagnants.csv`.
 Un jour déjà tiré ne peut pas être retiré par erreur ; `--graine <valeur du PV>` permet de vérifier un tirage.
 
-Règles par défaut : une chance par compte ; au moins un autre compte mentionné ; @lelombard exclu.
+Règles par défaut : une chance par compte ; au moins un autre compte mentionné ; @lelombard exclu ;
+gagnants des jours précédents exclus ; date limite 30/11/2026 23:59 (le tirage est refusé avant la clôture) ; 1 gagnant par jour.
 Options : `--gagnants N`, `--suppleants N`, `--mentions-min N` (0 = mention non exigée),
 `--date-limite "JJ/MM/AAAA HH:MM"`, `--chance-par-commentaire`, `--exclure compte1,compte2`,
-`--exclure-gagnants-precedents`, `--organisateur`.
+`--garder-gagnants-precedents`, `--forcer`, `--organisateur`.
 
 `exports/` et `resultats/` contiennent des données personnelles (pseudos, commentaires) : ils ne sont pas versionnés.
