@@ -1,0 +1,24 @@
+# Tirages au sort – Calendrier de l'Avent (Avant !) 2026
+
+1. Exporter les commentaires du post depuis Agorapulse (CSV) et l'enregistrer dans `exports/jourNN.csv`
+   (`jour01.csv` pour le post du 7/11, … `jour24.csv` pour celui du 30/11).
+2. Contrôler les participations, sans tirer :
+
+       python3 tirage.py exports/jour01.csv --jour 1 --simulation
+
+3. Tirage officiel (un gagnant + 3 suppléants par défaut) :
+
+       python3 tirage.py exports/jour01.csv --jour 1
+
+   ou tous les jours dont l'export est présent : `./tirage_tous.sh` (les jours déjà tirés sont ignorés).
+
+Le résultat est écrit dans `resultats/pv_jourNN.md` (procès-verbal : nombre de participants, règles, gagnant,
+suppléants, graine aléatoire, empreinte du fichier) et ajouté à `resultats/gagnants.csv`.
+Un jour déjà tiré ne peut pas être retiré par erreur ; `--graine <valeur du PV>` permet de vérifier un tirage.
+
+Règles par défaut : une chance par compte ; au moins un autre compte mentionné ; @lelombard exclu.
+Options : `--gagnants N`, `--suppleants N`, `--mentions-min N` (0 = mention non exigée),
+`--date-limite "JJ/MM/AAAA HH:MM"`, `--chance-par-commentaire`, `--exclure compte1,compte2`,
+`--exclure-gagnants-precedents`, `--organisateur`.
+
+`exports/` et `resultats/` contiennent des données personnelles (pseudos, commentaires) : ils ne sont pas versionnés.
