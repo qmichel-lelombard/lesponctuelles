@@ -121,16 +121,19 @@ def main():
     registre = os.path.join(RES, 'gagnants.csv')
     deja = set()
     if a.exclure_gagnants_precedents and os.path.exists(registre):
+        # gagnants des jours PRÉCÉDENTS uniquement : le rejeu d'un jour retrouve ainsi la même urne qu'au tirage
+        avant = lambda j: (not (a.jour or '').isdigit() or not j.isdigit()) and j != (a.jour or '') or \
+                          (j.isdigit() and (a.jour or '').isdigit() and int(j) < int(a.jour))
         deja = {r['compte'] for r in csv.DictReader(open(registre, encoding='utf-8'))
-                if r['rang'] == 'gagnant' and r['jour'] != (a.jour or '')}      # gagnants des AUTRES jours
+                if r['rang'] == 'gagnant' and avant(r['jour'])}
     limite = datetime.datetime.strptime(a.date_limite, '%d/%m/%Y %H:%M') if a.date_limite else None
 
-    rejets = {'compte exclu (organisateur, équipe)': 0, 'déjà gagnant un autre jour': 0,
+    rejets = {'compte exclu (organisateur, équipe)': 0, 'déjà gagnant un jour précédent': 0,
               'posté après la date limite': 0, f'moins de {a.mentions_min} compte(s) mentionné(s)': 0}
     valides = []
     for c in coms:
         if c['user'] in exclus: rejets['compte exclu (organisateur, équipe)'] += 1
-        elif c['user'] in deja: rejets['déjà gagnant un autre jour'] += 1
+        elif c['user'] in deja: rejets['déjà gagnant un jour précédent'] += 1
         elif limite and c['date'] > limite: rejets['posté après la date limite'] += 1
         elif len(mentions(c, org)) < a.mentions_min: rejets[f'moins de {a.mentions_min} compte(s) mentionné(s)'] += 1
         else: valides.append(c)
