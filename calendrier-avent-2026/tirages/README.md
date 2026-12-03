@@ -35,3 +35,16 @@ Contacter les gagnants (réponse publique sous le commentaire, ou message privé
     python3 contacter.py prive --jours 20,21 --envoyer
 
 Les envois sont notés dans `resultats/envois.csv` ; un message déjà parti n'est jamais renvoyé.
+
+## Facebook
+
+Mêmes tirages pour la page Facebook Le Lombard :
+
+    python3 telecharger.py --profil facebook_651851 --sortie facebook/api
+    python3 repartir.py facebook          # posts listés dans posts_concours_facebook.csv
+    ./tirage_tous.sh facebook             # résultats dans resultats/facebook/
+
+Différences : les participants sont identifiés par nom + identifiant (deux personnes peuvent porter le même nom) ;
+l'identification d'un ami n'a pas de @ dans le texte Facebook, elle ne peut donc pas être contrôlée automatiquement :
+elle se vérifie sur le commentaire du gagnant (à défaut, on passe au suppléant suivant, ce qui revient au même
+qu'un filtrage avant tirage) ; les gagnants Facebook et Instagram sont gérés séparément (comptes non comparables).

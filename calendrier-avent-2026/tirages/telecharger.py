@@ -38,10 +38,11 @@ def main():
     ap.add_argument('--profil', default='instagram_287279', help="profil Agorapulse (Éditions Le Lombard, Instagram)")
     ap.add_argument('--depuis', default='2026-11-07'); ap.add_argument('--jusqua', default='2026-12-01',
                     help="date exclue : 2026-12-01 = jusqu'au 30/11 23:59:59 heure de Bruxelles")
+    ap.add_argument('--sortie', default='api', help="sous-dossier de exports/ (ex. facebook/api)")
     a = ap.parse_args()
     utc = lambda d: datetime.datetime.fromisoformat(d).replace(tzinfo=BXL).astimezone(datetime.timezone.utc)
     since, until = utc(a.depuis), utc(a.jusqua) - datetime.timedelta(seconds=1)
-    out_dir = os.path.join(HERE, 'exports', 'api'); os.makedirs(out_dir, exist_ok=True)
+    out_dir = os.path.join(HERE, 'exports', *a.sortie.split('/')); os.makedirs(out_dir, exist_ok=True)
     url = BASE.format(org=a.org, ws=a.ws)
     params = {'profileUids': a.profil, 'types': ['organicComment', 'reelComment'], 'order': 'ASC', 'limit': 25,
               'since': since.strftime('%Y-%m-%dT%H:%M:%S.000Z'), 'until': until.strftime('%Y-%m-%dT%H:%M:%S.000Z')}
