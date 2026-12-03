@@ -33,6 +33,7 @@ Contacter les gagnants (réponse publique sous le commentaire, ou message privé
     python3 contacter.py public            # aperçu
     python3 contacter.py public --envoyer
     python3 contacter.py prive --jours 20,21 --envoyer
+    python3 contacter.py public --reseau facebook --envoyer     # gagnants Facebook (resultats/facebook/)
 
 Les envois sont notés dans `resultats/envois.csv` ; un message déjà parti n'est jamais renvoyé.
 
