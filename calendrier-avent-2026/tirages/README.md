@@ -1,7 +1,11 @@
 # Tirages au sort – Calendrier de l'Avent (Avant !) 2026
 
-1. Exporter les commentaires du post depuis Agorapulse (CSV) et l'enregistrer dans `exports/jourNN.csv`
-   (`jour01.csv` pour le post du 7/11, … `jour24.csv` pour celui du 30/11).
+1. Récupérer les commentaires par l'API Agorapulse (clé API personnelle, jamais écrite dans le dépôt) :
+
+       python3 telecharger.py     # tous les commentaires Instagram du 07/11 au 30/11 23:59 → exports/api/
+       python3 repartir.py        # un fichier par jour : exports/jour01.csv … jour24.csv (posts listés dans posts_concours.csv)
+
+   Variante manuelle : export CSV Agorapulse d'un post, enregistré dans `exports/jourNN.csv`.
 2. Contrôler les participations, sans tirer :
 
        python3 tirage.py exports/jour01.csv --jour 1 --simulation
