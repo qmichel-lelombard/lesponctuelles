@@ -27,3 +27,11 @@ Options : `--gagnants N`, `--suppleants N`, `--mentions-min N` (0 = mention non 
 `--garder-gagnants-precedents`, `--forcer`, `--organisateur`.
 
 `exports/` et `resultats/` contiennent des données personnelles (pseudos, commentaires) : ils ne sont pas versionnés.
+
+Contacter les gagnants (réponse publique sous le commentaire, ou message privé si le commentaire a moins de 7 jours) :
+
+    python3 contacter.py public            # aperçu
+    python3 contacter.py public --envoyer
+    python3 contacter.py prive --jours 20,21 --envoyer
+
+Les envois sont notés dans `resultats/envois.csv` ; un message déjà parti n'est jamais renvoyé.
