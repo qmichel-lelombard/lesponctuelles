@@ -68,6 +68,9 @@ def ecrire_recap(res_dir, lignes, test=False):
 
 def lire_export(path):
     raw = open(path, encoding='utf-8-sig', newline='').read()
+    if raw.startswith('id;date;compte;texte;url'):          # extrait de l'API Agorapulse (repartir.py)
+        return [{'user': r['compte'].strip().lower(), 'date': datetime.datetime.strptime(r['date'], '%d/%m/%Y %H:%M'),
+                 'texte': r['texte'], 'url': r['url']} for r in csv.DictReader(io.StringIO(raw), delimiter=';')]
     i = raw.find('Post ID;')
     if i < 0:
         sys.exit("En-tête « Post ID;… » introuvable : ce n'est pas un export de commentaires Agorapulse.")
