@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Thorgal – Jeu de piste dans Angoulême</title>
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(fonts/node_modules/@fontsource/cinzel/files/cinzel-latin-700-normal.woff2)}
+@font-face{font-family:Cinzel;font-weight:900;src:url(fonts/node_modules/@fontsource/cinzel/files/cinzel-latin-900-normal.woff2)}
+@font-face{font-family:SS;font-weight:400;src:url(fonts/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2)}
+@font-face{font-family:SS;font-weight:600;src:url(fonts/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2)}
+@font-face{font-family:SS;font-weight:700;src:url(fonts/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2)}
+:root{--ink:#1d1916;--paper:#f4ecdd;--card:#fbf6ec;--red:#a3241b;--gold:#b98a1e;--mute:#6b6055;--line:#d9ccb6}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:1280px 720px;margin:0}
+body{font-family:SS,sans-serif;color:var(--ink);font-size:18px;line-height:1.38}
+.slide{width:1280px;height:720px;background:var(--paper);padding:44px 64px 44px;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}
+.kicker{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+h1{font-family:Cinzel,serif;font-weight:900;font-size:32px;line-height:1.15;margin-bottom:20px;max-width:1040px}
+h3{font-family:Cinzel,serif;font-weight:700;font-size:19px;line-height:1.2}
+.foot{position:absolute;left:64px;right:64px;bottom:16px;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.rune{height:1em;width:.625em;vertical-align:-.12em}
+.cover{background:radial-gradient(120% 90% at 75% 110%,#d4562a 0%,#8f1f18 38%,#2a0f0c 78%,#170907 100%);color:#f8eedd;justify-content:center}
+.cover .kicker{color:#f3c9a0}
+.cover .big{font-family:Cinzel,serif;font-weight:900;font-size:66px;line-height:1.04;margin:14px 0 20px}
+.cover .rr{font-size:40px;color:#f3c9a0;display:flex;gap:14px}
+.cover p{font-size:22px;max-width:600px;color:#f6e3cc}
+.cover .foot{color:#e0b99a}
+.cover .poster{position:absolute;right:84px;top:60px;height:600px;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.cols{display:grid;gap:26px;flex:1;min-height:0;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px 26px 24px;position:relative}
+.card .head{padding-right:70px}
+.card h3{margin-bottom:4px}
+.meta{font-size:14px;color:var(--mute);margin-bottom:10px;font-weight:600}
+.q{border-left:3px solid var(--red);padding:2px 0 2px 14px;margin:12px 0;font-style:italic;font-size:19px}
+dl{display:grid;grid-template-columns:86px 1fr;gap:7px 12px;font-size:16.5px;margin-top:12px}
+dt{font-weight:700;color:var(--red);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:3px;padding:2px 8px;margin-bottom:10px}
+.tag.gold{background:var(--gold)}
+.stone{position:absolute;top:18px;right:20px;width:54px;height:66px;border-radius:8px;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px}
+.stone span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stone b{font-family:Cinzel;font-size:30px;line-height:1}
+.stone.gold{background:var(--gold)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.stat{background:var(--ink);color:#fff;border-radius:8px;padding:18px 20px}
+.stat .n{font-family:Cinzel;font-weight:900;font-size:38px;line-height:1;color:#f3c9a0}
+.stat .l{font-size:14.5px;margin-top:6px;color:#e9dccb}
+.pts{display:grid;gap:14px}
+.pts div{display:grid;grid-template-columns:150px 1fr;gap:16px;border-top:1px solid var(--line);padding-top:12px}
+.pts h3{color:var(--red);font-size:17px}
+.map{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.tiles{position:absolute;inset:0;filter:grayscale(1) sepia(.28) contrast(.88) brightness(1.06)}
+.tiles img{position:absolute;display:block}
+.map svg{position:absolute;inset:0}
+.mn{font:700 15px SS,sans-serif;fill:#fff}
+.ml{font:600 13.5px SS,sans-serif;fill:#fff}
+.legs{list-style:none;font-size:16px}
+.legs li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.legs .num{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.legs small{display:block;color:var(--mute);font-size:13.5px}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:16.5px}
+th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:0 10px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.t{font-family:Cinzel;font-weight:900;font-size:20px;white-space:nowrap;color:var(--red)}
+ul.chk{list-style:none;font-size:16px}
+ul.chk li{padding:7px 0 7px 22px;border-bottom:1px solid var(--line);position:relative}
+ul.chk li:before{content:"";position:absolute;left:0;top:13px;width:11px;height:11px;border:2px solid var(--red);border-radius:2px}
+.cv{float:right;width:128px;margin:4px 0 10px 18px;border-radius:4px;border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.coded{font-size:32px;display:flex;gap:9px;margin:8px 0 2px}
+</style></head><body>
+
+<section class="slide cover">
+  <img class="poster" src="assets/affiche.jpg" alt="Affiche du jeu de piste Thorgal">
+  <img src="assets/logo.png" alt="Thorgal" style="width:280px;margin-bottom:24px">
+  <div class="kicker">50 ans · Angoulême, janvier 2027</div>
+  <div class="rr">{{RUNES:THORGAL}}</div>
+  <div class="big">Jeu de piste<br>dans Angoulême</div>
+  <p>« La Quête des cinq clés » : du Musée de la bande dessinée au stand du Lombard, au Monde des bulles.</p>
+  <div class="foot"><span>Document de travail · version 2, parcours mis à jour</span><span>Décembre 2026</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Le principe</div>
+  <h1>Cinq runes à retrouver pour refermer la porte d’Asgard</h1>
+  <div class="cols" style="grid-template-columns:1.45fr 1fr">
+    <div class="pts">
+      <div><h3>L’histoire</h3><p>Loki veut franchir la porte d’Asgard pour se venger. La Gardienne des clés confie une mission aux joueurs : retrouver les cinq runes qui scellent la porte.</p></div>
+      <div><h3>Le jeu</h3><p>Quatre étapes en ville, une épreuve de trois minutes à chacune, une rune gagnée à chaque fois. La cinquième se devine à l’arrivée.</p></div>
+      <div><h3>L’arrivée</h3><p>Les cinq runes forment un mot de passe à prononcer sur le stand. À gagner : livres dédicacés et nombreux autres lots, comme l’annonce l’affiche.</p></div>
+      <div><h3>Pour tous</h3><p>Les réponses se trouvent sur le support ou se devinent avec l’indice. Personne ne reste bloqué, et une question bonus attend les fans.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">5</div><div class="l">étapes, dont l’arrivée sur le stand</div></div>
+      <div class="stat"><div class="n">1,8 km</div><div class="l">du musée au Champ de Mars</div></div>
+      <div class="stat"><div class="n">≈ 40 min</div><div class="l">au départ du musée, marche et jeu</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">application à installer : un QR code suffit</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Thorgal · Jeu de piste dans Angoulême</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Le parcours</div>
+  <h1 style="margin-bottom:14px">Une seule montée, de la Charente au plateau</h1>
+  <div class="cols" style="grid-template-columns:820px 1fr;gap:26px">
+    <div>{{MAP}}</div>
+    <ul class="legs">
+      <li><span class="num">1</span><div><b>Musée de la BD</b><small>Départ · parvis, quai de la Charente</small></div></li>
+      <li><span class="num">2</span><div><b>38 avenue de Cognac</b><small>600 m · 5 min · après le pont</small></div></li>
+      <li><span class="num">3</span><div><b>Le Gros Corbeau</b><small>330 m · 5 min · place du Palet, la montée</small></div></li>
+      <li><span class="num">4</span><div><b>Charente Libre</b><small>480 m · 6 min · 1 rue du Sauvage</small></div></li>
+      <li><span class="num">5</span><div><b>Stand du Lombard</b><small>380 m · 5 min · Monde des bulles</small></div></li>
+      <li style="border:0"><span></span><div><b>Total : 1,8 km · 21 min de marche</b><small>La gare est à 9 min du stand et à 20 min environ du musée.</small><p class="note">Tracé et temps calculés sur OpenStreetMap, à chronométrer sur place. Fond de carte © contributeurs OpenStreetMap.</p></div></li>
+    </ul>
+  </div>
+  <div class="foot"><span>Thorgal · Jeu de piste dans Angoulême</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Étape 1 · Musée de la bande dessinée · Chez les Vikings du Nord</div>
+  <h1>Le nom du héros</h1>
+  <div class="cols" style="grid-template-columns:1.25fr 1fr">
+    <div class="card">{{STONE:J:rune 1}}
+      <div class="head"><span class="tag">Sur le parvis · pour tous</span><h3>Épreuve d’enquête</h3></div>
+      <p class="q">« Avant de te confier mes clés, prouve-moi que tu connais celui que tu sers. »</p>
+      <img class="cv" src="assets/enfant.jpg" alt="Couverture de L’Enfant des étoiles"><p>Une nuit de tempête, des Vikings recueillent en mer un enfant venu de nulle part. Leur chef, Leif Haraldson, lui donne un nom qui honore deux divinités.</p>
+      <dl>
+        <dt>Question</dt><dd>Lesquelles ? A. Thor et Aegir · B. Odin et Loki · C. Tyr et Freyja</dd>
+        <dt>Réponse</dt><dd><b>A.</b> « Fils d’Aegir ou envoyé de Thor… Thorgal Aegirsson » (<i>L’Enfant des étoiles</i>).</dd>
+        <dt>Indice</dt><dd>« Écoute bien son nom : Thor-gal Aegir-sson. »</dd>
+        <dt>Bonus fan</dt><dd>D’où vient réellement Thorgal ? Des étoiles.</dd>
+      </dl>
+    </div>
+    <div class="card">{{STONE:?:clé d’or}}
+      <div class="head"><span class="tag gold">Dans l’exposition · facultatif</span><h3>La clé d’or</h3></div>
+      <p class="q">« Une clé d’or dort parmi les planches. Seuls ceux qui entrent la trouveront. »</p>
+      <dl>
+        <dt>Question</dt><dd>Dans quel pays est né Grzegorz Rosiński, le dessinateur de Thorgal ?</dd>
+        <dt>Réponse</dt><dd><b>En Pologne</b> (face à la Belgique et à la Suisse, où il a vécu ensuite).</dd>
+        <dt>Gain</dt><dd>Une chance de plus au tirage au sort. Elle ne compte pas dans le mot de passe.</dd>
+        <dt>À caler</dt><dd>À confirmer avec la Cité : la réponse doit figurer dans l’exposition <i>Thorgal, les vies d’un héros</i>.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="foot"><span>Thorgal · Jeu de piste dans Angoulême</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Étapes 2 et 3 · La traversée, puis la montée</div>
+  <h1>Un défi photo et un message codé</h1>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div class="card">{{STONE:O:rune 2}}
+      <div class="head"><h3>2 · L’œil de l’archer</h3><div class="meta">38 avenue de Cognac, juste après le pont<br>Visuel : couverture de <i>Géants</i> (tome 22)</div></div>
+      <img class="cv" src="assets/geants.jpg" alt="Couverture de Géants" style="margin-top:14px">
+      <p class="q">« Thorgal ne manque jamais sa cible. Montre-moi que ton bras est aussi sûr que le sien. »</p>
+      <dl>
+        <dt>Défi</dt><dd>Photo dans la pose de l’archer : bras tendu, corde bandée. Partage facultatif.</dd>
+        <dt>Question</dt><dd>À quel héros de l’Antiquité, archer et grand voyageur, compare-t-on Thorgal ? A. Hercule · B. Ulysse · C. Achille</dd>
+        <dt>Réponse</dt><dd><b>B.</b> « L’Ulysse des temps vikings », dit le dossier de presse.</dd>
+        <dt>Indice</dt><dd>Lui aussi a erré des années en mer avant de retrouver sa femme, Pénélope.</dd>
+        <dt>Bonus fan</dt><dd>Dans quel album apparaît Kriss de Valnor ? <i>Les Archers.</i></dd>
+      </dl>
+    </div>
+    <div class="card">{{STONE:L:rune 3}}
+      <div class="head"><h3>3 · La pierre du nain</h3><div class="meta">Le Gros Corbeau, 6 place du Palet · Le monde des nains<br>Visuel suggéré : Tjahzi dans <i>La Gardienne des clés</i></div></div>
+      <p class="q">« Un nain a gravé son nom sur cette pierre. L’alphabet des runes te le révélera. »</p>
+      <div class="coded">{{RUNES:TJAHZI}}</div>
+      <dl>
+        <dt>Réponse</dt><dd><b>Tjahzi</b>, à déchiffrer rune par rune.</dd>
+        <dt>Indice</dt><dd>Les deux premières lettres sont données : T, J.</dd>
+        <dt>Bonus fan</dt><dd>Que cherchait Tjahzi ? Le métal qui n’existait pas.</dd>
+        <dt>Sur place</dt><dd>Après la rune, l’écran invite à essayer <i>Thorgal, le jeu de rôle</i> en démonstration, sous réserve de l’accord du lieu.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="foot"><span>Thorgal · Jeu de piste dans Angoulême</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Étapes 4 et 5 · Sur le plateau</div>
+  <h1>La une d’un journal, puis la porte d’Asgard</h1>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div class="card">{{STONE:A:rune 4}}
+      <div class="head"><h3>4 · À la une</h3><div class="meta">Charente Libre, 1 rue du Sauvage · La naissance d’une légende<br>Visuel suggéré : Thorgal lisant le journal (dossier de presse, p. 2)</div></div>
+      <p class="q">« Les légendes naissent parfois dans les pages d’un journal. Sais-tu où celle de Thorgal a commencé ? »</p>
+      <p>Mars 1977 : un Viking venu des étoiles fait sa première apparition dans un hebdomadaire de bande dessinée.</p>
+      <dl>
+        <dt>Question</dt><dd>Dans quel journal ? A. Spirou · B. Pilote · C. Tintin</dd>
+        <dt>Réponse</dt><dd><b>C.</b> Le journal <i>Tintin</i>, édition belge.</dd>
+        <dt>Indice</dt><dd>Il porte le nom d’un célèbre reporter à la houppe.</dd>
+        <dt>Bonus fan</dt><dd>Qui a créé Thorgal ? Jean Van Hamme et Grzegorz Rosiński.</dd>
+      </dl>
+    </div>
+    <div class="card">{{STONE:N:rune 5}}
+      <div class="head"><h3>5 · Le mot de passe</h3><div class="meta">Stand du Lombard, Le Monde des bulles · Asgard<br>Décor : la porte de <i>La Gardienne des clés</i></div></div>
+      <p class="q">« Il te manque la dernière rune. Loki veut se venger d’un garçon : c’est son nom qui scelle la porte. »</p>
+      <div class="coded">{{RUNES:JOLA}}<span style="font-family:Cinzel;color:var(--red)">?</span></div>
+      <dl>
+        <dt>Réponse</dt><dd><b>Jolan.</b> Le joueur le prononce devant l’animateur.</dd>
+        <dt>Indice</dt><dd>« C’est le fils de Thorgal et d’Aaricia. Il brandit l’épée sur l’affiche du jeu. »</dd>
+        <dt>Arrivée</dt><dd>Photo devant la porte, cadeau finisseur, bulletin de tirage (deux avec la clé d’or).</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="foot"><span>Thorgal · Jeu de piste dans Angoulême</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Le dispositif</div>
+  <h1>Un QR code, un passeport, et la rune imprimée sur place</h1>
+  <div class="cols" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="card"><h3>La web-app</h3><div class="meta">Le fil du jeu</div>
+      <p>Elle s’ouvre en scannant le QR code de l’affiche ou d’une étape, sans rien installer. Elle fait parler la Gardienne, valide les réponses, donne les indices et garde la progression sur le téléphone.</p>
+      <p style="margin-top:10px">Un prototype jouable existe déjà, avec les cinq épreuves de ce document.</p></div>
+    <div class="card"><h3>Le passeport papier</h3><div class="meta">L’objet à garder</div>
+      <p>Un dépliant avec le plan, l’alphabet runique et cinq cases à remplir.</p>
+      <p style="margin-top:10px">Il est distribué au musée, sur le stand et chez les partenaires. Il permet de jouer même si le réseau sature.</p></div>
+    <div class="card"><h3>Les supports d’étape</h3><div class="meta">Ce que le joueur cherche en ville</div>
+      <p>Une affiche en vitrine chez chaque partenaire : avenue de Cognac, au Gros Corbeau et à Charente Libre. Un totem ou un kakémono au musée et sur le stand.</p>
+      <p style="margin-top:10px">Chaque support porte le QR code, le texte de l’épreuve et la rune, cachée dans le visuel.</p></div>
+  </div>
+  <div class="foot"><span>Thorgal · Jeu de piste dans Angoulême</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Durées et suite</div>
+  <h1>40 minutes depuis le musée, une heure depuis le plateau</h1>
+  <div class="cols" style="grid-template-columns:1.1fr 1fr;gap:44px">
+    <div>
+      <table>
+        <tr><th>Point de départ</th><th>Durée</th><th>Détail</th></tr>
+        <tr><td><b>Musée de la BD</b></td><td class="t">≈ 40 min</td><td>21 min de marche, 15 à 20 min de jeu</td></tr>
+        <tr><td><b>Stand ou plateau</b></td><td class="t">≈ 1 h</td><td>20 min de descente vers le musée en plus</td></tr>
+        <tr><td><b>Gare</b></td><td class="t">≈ 1 h</td><td>20 min environ jusqu’au musée en plus</td></tr>
+      </table>
+      <p style="margin-top:16px">Les étapes peuvent se jouer dans n’importe quel ordre. Un joueur qui part du stand peut donc les valider en descendant, finir par le musée, puis remonter : la durée reste d’une heure environ.</p>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px">À valider</h3>
+      <ul class="chk">
+        <li><b>Le Gros Corbeau :</b> accord pour l’étape et les démonstrations du jeu de rôle (en cours).</li>
+        <li><b>38 avenue de Cognac :</b> lieu exact et support possible (vitrine, mur, mobilier).</li>
+        <li><b>Charente Libre :</b> affichage en façade ou dans le hall, horaires d’accès.</li>
+        <li><b>Cité de la BD :</b> support sur le parvis et question de la clé d’or.</li>
+        <li><b>Lots :</b> cadeau finisseur et dotation du tirage.</li>
+        <li><b>Repérage :</b> parcours à faire à pied, chronomètre en main.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Thorgal · Jeu de piste dans Angoulême</span><span>8</span></div>
+</section>
+</body></html>
